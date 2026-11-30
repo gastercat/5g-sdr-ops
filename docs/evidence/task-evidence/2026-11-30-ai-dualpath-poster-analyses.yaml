@@ -1,0 +1,116 @@
+teh_version: "0.1"
+record_type: "Task Evidence Record"
+
+identity:
+  task_id: "AI-DUALPATH-2026-11-30-POSTER-ANALYSES"
+  source_thread: "Claude Code session 960b9a56-d5bc-4d3b-93da-d2a2068ccd98"
+  date_or_range: "2026-11-30（Asia/Taipei），離線分析"
+  executor: "Claude agent：在控制端（Mac）以既有紀錄執行分析腳本與 evaluate.py；沒有連線任何實驗主機。"
+  historical_or_current: "對 2026-11-27 比較資料與 2026-11-16 路徑 A 紀錄的重新分析；不是新的量測"
+
+authorization:
+  scope:
+    - "教授審閱決賽海報後要求：補上平均副本數、讓我們的策略成為主角、呈現 Context 與 Reward、加上副本數對送達率的 Pareto 圖與控制器反應的時間序列；再要求說明 30 ms 是單向還是 RTT、路徑 B 是備援慢路徑、輕度階段只走 A 只有 26.5% 的原因。"
+    - "Owner 詢問 30 ms 期限與成本 0.1 的依據後，要求改寫問答並跑離線成本掃描，再要求補本 TER。"
+  allowed_mutations:
+    - "Repo 外證據目錄 2026-11-28-AI-Dualpath-netem-comparison/analysis/ 新增分析腳本與結果。"
+    - "Repo：本 TER 與 TER 索引。"
+  forbidden:
+    - "不連線實驗主機、不執行 Runtime；不改寫既有 TER 的原始數字。"
+
+repo_context:
+  root: "gastercat/5g-sdr-ops"
+  branch: "docs/poster-analyses-ter"
+  start_head: "44a988d"
+  end_head: "本 TER 所在的 commit"
+  tool_commit: "分析使用 44a988d 的 exploration/ai-dualpath（align_phases.py、evaluate.py、policies.py）"
+
+evidence:
+  - evidence_id: "PA-01"
+    claim: "整個 60 秒循環下，LinUCB＋規則層每包平均 1.17 份副本，比全部複製少 41%，30 ms 內送達率低 1.16 個百分點。"
+    evidence_type: "FILE_ARTIFACT"
+    exact_observation: "與 P0 相同的配對 block bootstrap（輪次, 封包 id；1 秒區塊；B=4000；seed 20261127），但不分階段，540 個區塊。期限內 %［95% CI］／副本［95% CI］／減全部複製（百分點）［95% CI］：linucb+guard 83.23［80.75, 85.50］／1.170［1.150, 1.192］／−1.16［−1.70, −0.65］；dup 84.39［81.97, 86.67］／2.000；threshold+guard 83.04［80.52, 85.41］／1.363［1.328, 1.402］／−1.35［−2.34, −0.49］；linucb 82.36［79.84, 84.71］／1.099［1.084, 1.116］／−2.03［−2.67, −1.41］；only_a 73.09［69.73, 76.11］／1.000／−11.30；split_2_3 44.97／1.000；only_b 36.68／1.000。"
+    directness: "PRIMARY"
+    confidence: "中高；只有三輪，路徑 A 為 INJECTED_IP、路徑 B 為 SIMULATED。"
+    source_location: "Repo 外 analysis/overall_and_timeseries.py（SHA-256 f4eb5ed17bf706c55ff122e67267bc7ae105ccf4818a8dc873d831ea556ad23b）、overall-and-timeseries.md（ae447aec09cf5694b02d79a2787abafa48b02ff167194f193f873d830f2e8bad）"
+    limitations:
+      - "整個循環的數字取決於階段配比（正常 40 s、輕度 15 s、重度 5 s）；換一個排程結果會不同。"
+      - "LinUCB＋規則層與門檻規則之間、與不加規則層的 LinUCB 之間沒有直接計算配對差，只比較點估計。"
+  - evidence_id: "PA-02"
+    claim: "Pareto 前緣為只走 A → LinUCB → LinUCB＋規則層 → 全部複製；門檻規則＋規則層副本較多、送達率較低，被 LinUCB＋規則層支配（點估計）。"
+    evidence_type: "FILE_ARTIFACT"
+    exact_observation: "依 PA-01 的點估計：LinUCB＋規則層（1.170, 83.23%）副本少於門檻規則＋規則層（1.363），送達率高於它（83.04%）。"
+    directness: "PRIMARY"
+    confidence: "中；送達率差 0.19 個百分點，兩者 CI 重疊，支配關係只在副本數上明確。"
+    source_location: "同 PA-01"
+    limitations:
+      - "送達率這一軸的差異不顯著，海報與講稿應以「副本較多、送達率不比較高」描述。"
+  - evidence_id: "PA-03"
+    claim: "LinUCB＋規則層在輕度階段開始的 1 秒內，兩路都送的比例由約 5% 升到約 46%。"
+    evidence_type: "FILE_ARTIFACT"
+    exact_observation: "9 個循環（3 輪 × 3 循環）疊合，每秒約 450 個封包。循環內第 39 秒：只走 A 87.2%、只走 B 7.8%、兩路 4.9%、期限內 99.8%；第 40 秒（輕度開始）：22.4%、31.3%、46.3%、58.6%；第 55 秒起（重度）只走 A 降為 0～3.6%；正常階段第 2～15 秒約 10.7% 只走 B，第 17～38 秒為 0%。summary 記錄的 vetoes：r3 dead 666、probe 178。"
+    directness: "PRIMARY"
+    confidence: "高（描述統計）"
+    source_location: "同 PA-01（時間序列段落）"
+    limitations:
+      - "以每秒分箱，看不到 1 秒內的反應時間；「1 秒內」是分箱解析度的上限。"
+  - evidence_id: "PA-04"
+    claim: "輕度階段只走 A 的 30 ms 內比例僅 26.5%，主因是遲到而不是遺失。"
+    evidence_type: "FILE_ARTIFACT"
+    exact_observation: "三輪輕度階段 only_a 送出 6730、回音 6385（94.9%）；回音 RTT 中位數 35.5 ms；30 ms 內的回音占回音 27.9%、占送出 26.5%。未注入對照 RTT 中位數 16.8 ms（NC-07）。"
+    directness: "PRIMARY"
+    confidence: "高"
+    source_location: "Repo 外 analysis/mild_only_a_rtt.py（SHA-256 b27b030ea7628af0b309c66af7f9e3bb59b161198b570c8ad3035399ab2a95eb）、mild-only-a-rtt.txt（edc6ca2f6e1767add492547ef5e5b0626fdde14ebd7c42b0c17e212b68f2ddc6）"
+    limitations:
+      - "netem 的 15±10 ms 只加在上行；RTT 是傳送端量到的來回時間。"
+  - evidence_id: "PA-05"
+    claim: "30 ms 期限與 LinUCB 成本 0.1 都是 2026-11-14 第一版程式碼的預設值，Repo 內沒有記錄選擇理由。"
+    evidence_type: "GIT"
+    exact_observation: "c358297（2026-11-14，#47）加入 evaluate.py 與 adaptive_send.py 的 --deadline 預設 30.0（說明為 round-trip deadline, ms）與 --cost 預設 0.1；之後未改。2026-11-16 OTA TER 記錄 Owner 指定 30 ms 與 50 ms 都執行，調增益段只測 30 ms。11/16 的資料：only_a 9000 包 RTT p50 16.6／p99 28.7 ms；期限 50 ms 時 only_b 96.47%、其餘策略 99.5～100%；期限 30 ms 時 only_b 49.39%。"
+    directness: "PRIMARY"
+    confidence: "高（來源可查）；理由為事後依資料說明。"
+    source_location: "git c358297；docs/evidence/task-evidence/2026-11-16-ai-dualpath-ota-policy-comparison.yaml"
+    limitations:
+      - "30 ms 不是由特定應用推導；它讓路徑 A 正常時足夠、劣化與路徑 B 時不足，使策略可以比較。"
+  - evidence_id: "PA-06"
+    claim: "離線成本掃描中，LinUCB＋規則層的副本數在成本 0.1 附近趨平，規則層使結果對成本不敏感。"
+    evidence_type: "FILE_ARTIFACT"
+    exact_observation: "evaluate.py --scenario degraded_a --seeds 10 --trace-a 2026-11-16 01-baseline/baseline-a.jsonl，成本 0／0.02／0.05／0.1／0.15／0.2／0.3／0.5。linucb+guard 期限內 % 與副本：87.82／1.44、87.65／1.25、87.49／1.17、87.30／1.13、87.16／1.11、87.00／1.11、86.95／1.10、86.88／1.10。linucb：87.79／1.24、87.35／1.14、87.26／1.10、85.90／1.04、85.69／1.02、85.57／1.01、83.27／1.01、76.34（sd 15.23）／1.00。對照：dup 88.72／2.00、threshold+guard 88.37／1.26、only_a 82.21／1.00。"
+    directness: "PRIMARY"
+    confidence: "中；SIMULATED，種子間 sd 約 6.3 個百分點，成本之間的差距是趨勢，不是顯著差異。"
+    source_location: "Repo 外 analysis/cost-sweep/SUMMARY.md（SHA-256 5520ff55bfce0ecca212c262ae43cdc7e4ff0c6c4bc70b41b7014ee05e8ea07a）與 cost-*.md、cost-*/results.csv"
+    limitations:
+      - "路徑 A 為 11/16 實測紀錄重播加模擬劣化，路徑 B 為模擬；與 11/27 的 netem 實測不同情境。"
+      - "0.1 是事後確認落在合理範圍，不是掃描後選出。"
+
+mutations:
+  - "Repo 外新增 analysis/overall_and_timeseries.py、overall-and-timeseries.md、mild_only_a_rtt.py、mild-only-a-rtt.txt、cost-sweep/，並更新 SHA256SUMS。"
+  - "Repo：新增本 TER，更新 TER 索引。"
+
+recovered_or_observed_claims:
+  - claim: "整個循環下 LinUCB＋規則層少送 41% 副本，送達率比全部複製低 1.16 個百分點（95% CI 0.65～1.70）。"
+    status: "OBSERVED"
+    supporting_evidence: ["PA-01"]
+  - claim: "LinUCB＋規則層在前緣上，門檻規則＋規則層副本較多且送達率不較高。"
+    status: "OBSERVED"
+    supporting_evidence: ["PA-01", "PA-02"]
+  - claim: "控制器在輕度開始的 1 秒內把兩路都送由約 5% 提高到約 46%。"
+    status: "OBSERVED"
+    supporting_evidence: ["PA-03"]
+  - claim: "輕度階段只走 A 的低比例來自遲到（RTT 中位數 35.5 ms），不是遺失（回音 94.9%）。"
+    status: "OBSERVED"
+    supporting_evidence: ["PA-04"]
+  - claim: "成本 0.1 位於離線取捨曲線的轉折點附近；規則層讓結果對成本不敏感。"
+    status: "OBSERVED"
+    supporting_evidence: ["PA-06"]
+  - claim: "30 ms 或 0.1 是當初依特定理由選定的。"
+    status: "NOT_FOUND_IN_THREAD"
+    supporting_evidence: ["PA-05"]
+
+provenance_gaps:
+  - "分析腳本與結果在 Repo 外本機路徑，可攜共享位置 UNKNOWN。"
+  - "海報第 3、4 版與講稿文件在 claude.ai，引用本 TER 的數字；它們的版本不在 Repo。"
+
+stop_point:
+  result: "海報與講稿使用的新數字（PA-01～PA-04、PA-06）與 30 ms／0.1 的來源（PA-05）已記錄。Owner 驗收 PENDING。"
+  next_authority_required: "以不同排程、成本或真實無線劣化重跑需 Owner 另行授權（見 follow-up-plan.md）。"

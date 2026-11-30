@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-11-20T20:49:12Z",
-  "updated_at": "2026-11-27T09:49:10Z",
+  "updated_at": "2026-11-30T08:30:06Z",
   "files": {
     ".agents/skills/boundary-preserving-humanizer/SKILL.md": {
       "role": "index",
@@ -167,9 +167,9 @@
     },
     "aoci.code.txt": {
       "role": "index",
-      "sha256": "82e5f62119487507d36a6827d43c820d53d864b0b7a35b8b3e42ca76c954200d",
-      "size": 57175,
-      "normalized_sha256": "82e5f62119487507d36a6827d43c820d53d864b0b7a35b8b3e42ca76c954200d"
+      "sha256": "aa0089e96a6103f4316ba0abbb7f33fd14a5ab2064ba968fb616a9a9a8e8231e",
+      "size": 57721,
+      "normalized_sha256": "aa0089e96a6103f4316ba0abbb7f33fd14a5ab2064ba968fb616a9a9a8e8231e"
     },
     "aoci.meta.txt": {
       "role": "index",
@@ -405,11 +405,17 @@
       "size": 9029,
       "normalized_sha256": "6f3122c3a99549e7b9263e7be9a0f942fc6de401aa6da1fc97d69576eabd39b5"
     },
+    "docs/evidence/task-evidence/2026-11-30-ai-dualpath-poster-analyses.yaml": {
+      "role": "index",
+      "sha256": "6d22cdaeb48334c88fc3dc0b5dac7a4d5a5e51fbb57fa781c80cdb4ad9735a87",
+      "size": 9519,
+      "normalized_sha256": "6d22cdaeb48334c88fc3dc0b5dac7a4d5a5e51fbb57fa781c80cdb4ad9735a87"
+    },
     "docs/evidence/task-evidence/README.md": {
       "role": "index",
-      "sha256": "45f85819c383cb5afeb31733e0d3b383d6a4701c567cdcf59eb0eaf4f209c84b",
-      "size": 9660,
-      "normalized_sha256": "45f85819c383cb5afeb31733e0d3b383d6a4701c567cdcf59eb0eaf4f209c84b"
+      "sha256": "966f948c9a187043cd25f70087ed9b806c21bf356ca272380ed8e416f09fe138",
+      "size": 10003,
+      "normalized_sha256": "966f948c9a187043cd25f70087ed9b806c21bf356ca272380ed8e416f09fe138"
     },
     "docs/evidence/task-evidence/TASK_EVIDENCE_RECORD_TEMPLATE.yaml": {
       "role": "index",
