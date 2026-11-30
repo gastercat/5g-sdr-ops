@@ -130,3 +130,6 @@ record claim status。Authority 與 canonicalization 必須在 TEH 外依 projec
 - [`2026-11-27-ai-dualpath-p2-channel-rlf.yaml`](2026-11-27-ai-dualpath-p2-channel-rlf.yaml)：
   P2 以 srsue channel emulator 的週期性中斷探測：50 ms 下行中斷即觸發 RLF、移除後需重啟 Runtime 才恢復，
   沒有執行策略比較；UE 原始紀錄未保存。
+- [`2026-11-30-ai-dualpath-poster-analyses.yaml`](2026-11-30-ai-dualpath-poster-analyses.yaml)：
+  決賽海報與講稿使用的離線分析：整個循環的配對比較與 Pareto、控制器反應的時間序列、輕度階段只走 A 的遲到原因、
+  LinUCB 成本掃描，以及 30 ms 與成本 0.1 的來源；不是新的量測。
